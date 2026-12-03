@@ -283,7 +283,7 @@ Quotient manifolds will be merged into Mathlib soon, and will then also be menti
 
 Let us highlight some particular kinds of smooth maps, that are often used in the literature.
 
-Diffeomorphisms are the isomorphisms in the category of smooth manifolds: `f : M → N` is a $`Ckn` diffeomorphism if it is $`C^k` and has an inverse map which is again $`C^k`. Diffeomorphisms in Lean are bundled, i.e. include a choice of inverse as part of their data.
+Diffeomorphisms are the isomorphisms in the category of smooth manifolds: `f : M → N` is a $`C^k` diffeomorphism if it is $`C^k` and has an inverse map which is again $`C^k`. Diffeomorphisms in Lean are bundled, i.e. include a choice of inverse as part of their data.
 ```lean
 #check Diffeomorph
 ```
