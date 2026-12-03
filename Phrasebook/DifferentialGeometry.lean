@@ -128,7 +128,7 @@ variable {E M H : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
   {I : ModelWithCorners ℝ E H} [ChartedSpace H M] [IsManifold I k M]
 ```
 
-Atlasses are not maximal in general — but there a maximal atlas, consisting of all charts which are compatible with a given smooth structure, induced by a model with corners.
+Atlasses are not maximal in general — but there is a maximal atlas, consisting of all charts which are compatible with a given smooth structure, induced by a model with corners.
 ```lean
 open scoped ContDiff
 variable {𝕜 E M H : Type*} [NontriviallyNormedField 𝕜] [NormedAddCommGroup E]
