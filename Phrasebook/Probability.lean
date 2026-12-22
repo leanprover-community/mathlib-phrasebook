@@ -19,10 +19,14 @@ set_option pp.rawOnError true
 #doc (Manual) "Probability" =>
 
 We describe Mathlib's basic tools for probability theory in the sections below.
+Common probability distributions can be found in the folder
+[`Mathlib/Probability/Distributions`](https://github.com/leanprover-community/mathlib4/tree/d2686569a7d0d5ca44363542c6426a988443c157/Mathlib/Probability/Distributions).
+The phrasebook will describe these in more details in the future.
 
 # Probability space
 
-To introduce a measurable space equipped with a probability measure, here is what one should do:
+To introduce a measurable space equipped with a probability measure (for an overview of measure
+theory, see [the relevant chapter of Mathematics in Lean](https://leanprover-community.github.io/mathematics_in_lean/C13_Integration_and_Measure_Theory.html)), here is what one should do:
 ```lean
 open MeasureTheory ProbabilityTheory
 
