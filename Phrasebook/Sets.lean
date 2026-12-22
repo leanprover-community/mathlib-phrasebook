@@ -30,6 +30,7 @@ Chapter 4 (Sets and Functions).
 
 ```lean -show
 variable {α : Type*} {n : ℕ} (s : Set α)
+namespace Phrasebook.Sets
 ```
 
 # Set-like objects
