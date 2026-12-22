@@ -202,3 +202,186 @@ Beware that an instance of the form {lean}`RingHomInvPair σ.toRingHom σ.symm.t
 will result in `e.symm.symm` getting the type `M ≃ₛₗ[σ.symm.symm] N` instead of the expected `M ≃ₛₗ[σ] N`.
 
 Background reading on semilinear maps in Mathlib is available in the article [Frédéric Dupuis, Robert Y. Lewis, and Heather Macbeth. Formalized functional analysis with semilinear maps. In ITP 2022](https://doi.org/10.4230/LIPIcs.ITP.2022.10).
+
+## Linear independence, spans and bases
+
+This section is a summary of [Mathematics in Lean, section 10.4.2](https://leanprover-community.github.io/mathematics_in_lean/C10_Linear_Algebra.html#bases).
+
+```lean -show
+open Module
+
+variable (ι : Type*) (f : ι → M) (s : Set M) (B : Module.Basis ι R M)
+```
+
+The proposition that a family of vectors {lean}`(f : ι → M)` is linear independent over {lean}`R`
+is written {lean}`LinearIndependent R f`. To express that a set {lean}`(s : Set M)` is linear
+independent, we view it as a family indexed by itself, written as
+{lean}`LinearIndependent R ((↑) : s → M)`.
+
+The span of a set {lean}`s` of vectors is written as {lean}`Submodule.span R s`.
+For a family {lean}`f` of vectors, we write the span as {lean}`Submodule.span R (Set.range f)`.
+
+The type {lean}`Module.Basis ι R M` of {lean}`R`-bases of {lean}`M` indexed by {lean}`ι`
+is defined under the hood as the type of isomorphisms between {lean}`M` and the direct sum
+of {lean}`ι` copies of {lean}`R`, that is: {lean}`ι →₀ R`.
+Given a basis {lean}`B`, this isomorphism is called {lean}`(B.repr : M ≃ₗ[R] (ι →₀ R))`.
+To construct a basis given a family of vectors that is linear independent and spans the whole space,
+use {name}`Module.Basis.mk`.
+
+## Dimension
+
+This section is a summary of [Mathematics in Lean, section 10.4.3](https://leanprover-community.github.io/mathematics_in_lean/C10_Linear_Algebra.html#dimension).
+
+The concept of dimension of a vector space is generalized in Mathlib to the rank of a module.
+The rank of {lean}`M` over {lean}`R`, given as a cardinal, is written {lean}`Module.rank R M`.
+This is the supremum of the cardinalities of all linear independent subsets.
+The rank of a linear map {name}`LinearMap.rank` is defined as the rank of its image.
+
+To instead get the rank as a natural number, use {lean}`Module.finrank R M`.
+By convention, the {name}`finrank` is equal to 0 if the rank is infinite.
+
+# Matrices
+
+:::: leanSection
+This section is a summary of [Mathematics in Lean, section 10.4.1](https://leanprover-community.github.io/mathematics_in_lean/C10_Linear_Algebra.html#matrices).
+
+```lean -show
+variable (m n α : Type*)
+```
+
+Matrices with entries in the type {lean}`α` are represented by {lean}`Matrix m n α`,
+where columns are indexed by {lean}`m` and rows indexed by {lean}`n`.
+::: leanSection
+```lean -show
+variable (m n : ℕ)
+```
+If you want to specify the dimensions of a matrix as natural numbers {lean}`(m : ℕ)` {lean}`(n : ℕ)`, you can use {lean}`Fin m` and {lean}`Fin n` as index types.
+:::
+
+:::leanSection
+A matrix is constructed by giving the map from indices to entries: {lean}`Matrix.of (fun (i : m) (j : n) ↦ (_ : α))`.
+Under the hood, {lean}`Matrix m n α` and {lean}`m → n → α` are definitionally equal types,
+but you should not rely on this equality since the types have different instances.
+```lean -show
+variable (a b c d : α) (M N : Matrix m n α) (i : m) (j : n) [Add α]
+```
+For matrices indexed by numbers, you can also use specialized notation: {lean}`(!![a, b, c; b, c,
+  d] : Matrix (Fin 2) (Fin 3) α)`.
+To get an entry of the matrix {lean}`(M : Matrix m n α)` at row {lean}`(i : m)` and column {lean}`(j
+  : n)`,
+you can apply {lean}`M` to the indices: {lean}`(M i j : α)`.
+Note that this will insert a {name}`DFunLike.coe` to avoid defeq abuse.
+Lemmas about the entries of a matrix typically end in `_apply`, for example {lean}`(Matrix.add_apply
+  M N i j : (M + N) i j = M i j + N i j)`.
+
+Matrix multiplication and transpose have notation that is made available by the command `open scoped Matrix`.
+Multiplication of matrices is denoted using `(· * ·)` as usual. The infix operator `(· ⬝ᵥ ·)` stands
+for {name}`dotProduct`,
+and a postfix operator `(·ᵀ)` stands for {name}`Matrix.transpose`.
+:::
+
+:::leanSection
+
+```lean -show
+variable (m n : Type*) [Fintype m] [Fintype n] (M : Matrix m n R) (v : m → R) (w : n → R)
+
+open Matrix
+```
+
+When working with matrices, a _vector_ means a function {lean}`m → α` for an arbitrary (usually
+finite) type {lean}`m`.
+These have a module (or vector space) structure consisting of pointwise addition and multiplication.
+The distinction between row and column vectors is only made by the choice of function.
+For example, {lean}`Matrix.mulVec M w` (denoted {lean}`M *ᵥ w`) multiplies a matrix with a column
+vector {lean}`(w : n → R)` and {lean}`Matrix.vecMul v M` (denoted {lean}`v ᵥ* M`) multiplies a row
+vector {lean}`(v : m → R)` with a matrix.
+If you use {name}`mulVec` and {name}`vecMul` a lot, you might want to consider using a linear map instead (see
+above).
+:::
+
+The matrix associated with a permutation is written using {name}`Equiv.Perm.permMatrix`.
+
+The determinant of a matrix is {name}`Matrix.det`.
+
+```lean -show
+variable (m R : Type*) [CommRing R] [Fintype m] [DecidableEq m] (M : Matrix m m R)
+```
+The adjugate and inverse for square matrices are written {name}`Matrix.adjugate` and {lean}`M⁻¹`.
+These require the index type {lean}`m` to have {name}`Fintype` and {name}`DecidableEq` instances.
+
+The type {lean}`Matrix.SpecialLinearGroup m R` is the group of `m` by `m` matrices with determinant `1`.
+::::
+
+## Matrices and linear maps
+
+::: leanSection
+```lean -show
+variable (m n R : Type*) [CommRing R]
+```
+
+The equivalence between matrices and linear maps is formalized in {name}`Matrix.toLin`.
+{name}`Matrix.toLin'` shows that {name}`Matrix.mulVec` is a linear equivalence between {lean}`Matrix
+m n R` and {lean}`(n → R) →ₗ[R] (m → R)`.
+In addition, {name}`LinearMap.toMatrix` takes a basis `ι` for `M₁` and `κ` for `M₂`
+and gives the equivalence between `R`-linear maps between `M₁` and `M₂` and `Matrix ι κ R`.
+If you have an explicit basis for your maps, this equivalence allows you to do calculations such as getting the determinant.
+
+The difference between matrices and linear maps is that matrices are in their essence an array of entries
+(which incidentally allows actions such as {name}`Matrix.mulVec`),
+while linear maps are in their essence an action on vectors
+(which incidentally can be represented by a matrix if we have a finite basis).
+If you want to do computations, a matrix is a better choice.
+If you want to do proofs without computations, a linear map is a better choice.
+:::
+
+## Miscellaneous constructions
+
+```lean -show
+variable (n M R : Type*) [CommRing R] [AddCommGroup M] [Module R M] (I : R →+* R)
+```
+The type {lean}`LinearMap.GeneralLinearGroup R M` is the group of invertible {lean}`R`-linear maps
+from {lean}`M` to itself.
+{lean}`LinearMap.GeneralLinearGroup.generalLinearEquiv R M` is the equivalence between
+{name}`LinearMap.GeneralLinearGroup` and {lean}`M ≃ₗ[R] M`.
+{name}`Matrix.SpecialLinearGroup.toGL` is the embedding from the special linear group (of matrices) to the general linear group (of linear maps).
+
+The dual space, consisting of linear maps {lean}`M →ₗ[R] R`, is defined as {name}`Module.Dual`.
+
+# Bilinear, Sesquilinear and Quadratic Forms
+
+For an {lean}`R`-module {lean}`M`, the type {lean}`LinearMap.BilinForm R M` is the type of maps
+{lean}`M → M → R` that are linear in both arguments.
+This is an abbreviation for {lean}`LinearMap.BilinMap R M M`.
+A matrix `M` corresponds to a bilinear form that maps vectors `v` and `w` to `row v ⬝ M ⬝ col w`.
+The equivalence between {lean}`LinearMap.BilinForm R (n → R)` and {lean}`Matrix n n R` is called
+{name}`LinearMap.BilinForm.toMatrix`.
+
+:::leanSection
+```lean -show
+variable (f : M →ₗ[R] M →ₛₗ[I] R)
+```
+For an {lean}`R`-module {lean}`M` and {lean}`(I : R →+* R)`, the type {lean}`M →ₗ[R] M →ₛₗ[I] R` is the type of maps `M → M → R` that are linear in the first argument
+and that in the second argument are {lean}`I`-semilinear.
+Semilinearity of {lean}`f` with respect to a ring homomorphism {lean}`I` means the following
+equation holds: {lean}`∀ a x y, f x (a • y) = I a * f x y`.
+:::
+
+:::leanSection
+```lean -show
+open LinearMap QuadraticMap
+variable (f : QuadraticForm R M) (g : LinearMap.BilinForm R M) [Invertible (2 : R)]
+```
+For an {lean}`R`-module {lean}`M`, the type {lean}`QuadraticForm R M` is the type of maps
+{lean}`(f : M → R)` such that {lean}`∀ (a : R) (x : M), f (a • x) = a * a * f x` and
+{lean}`fun x y ↦ f (x + y) - f x - f y` (called {lean}`polar f`) is a bilinear map. Like
+{name}`LinearMap.BilinForm`, {lean}`QuadraticForm R M` is an abbreviation for
+{lean}`QuadraticMap R M R`.
+
+Up to a factor `2`, the theory of quadratic and bilinear forms is equivalent.
+{lean}`LinearMap.BilinMap.toQuadraticMap g` is the quadratic form given by {lean}`fun x ↦ g x x`.
+{lean}`QuadraticMap.associatedHom R f` is the bilinear form given by
+{lean}`fun x y ↦ ⅟2 * (f (x + y) - f x - f y)` (if there is a multiplicative inverse of `2`,
+expressed as an instance of {lean}`Invertible (2 : R)`).
+{name}`QuadraticForm.toMatrix'` and {name}`Matrix.toQuadraticForm'` are the conversions between
+quadratic forms and matrices.
+:::

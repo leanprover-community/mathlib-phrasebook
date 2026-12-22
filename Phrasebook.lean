@@ -27,11 +27,13 @@ import Phrasebook.HausdorffMeasure
 import Phrasebook.HSpaces
 import Phrasebook.LieAlgebras
 import Phrasebook.LinearAlgebra
+import Phrasebook.NaturalNumbers
 import Phrasebook.NumberFields
 import Phrasebook.Polynomials
 import Phrasebook.RingExtensions
 import Phrasebook.RootSystems
 import Phrasebook.Schemes
+import Phrasebook.Sets
 import Phrasebook.TopologicalSpaces
 import Phrasebook.TrigonometricFunctions
 import Phrasebook.TVS
@@ -94,6 +96,8 @@ This document has been last updated at *{now}[]* using Lean *{versionString}[]* 
 
 {include 1 Phrasebook.LinearAlgebra}
 
+{include 1 Phrasebook.NaturalNumbers}
+
 {include 1 Phrasebook.NumberFields}
 
 {include 1 Phrasebook.Polynomials}
@@ -103,6 +107,8 @@ This document has been last updated at *{now}[]* using Lean *{versionString}[]* 
 {include 1 Phrasebook.RootSystems}
 
 {include 1 Phrasebook.Schemes}
+
+{include 1 Phrasebook.Sets}
 
 {include 1 Phrasebook.TopologicalSpaces}
 

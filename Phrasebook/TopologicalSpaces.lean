@@ -72,6 +72,68 @@ Some other common properties of subsets are:
   * {lean}`Dense s`
 
 :::
+
+Note that there are two ways of formalizing the axiom that an arbitrary union of open sets is open:
+one could either ask that given a set of open sets, their union is open, or one could ask that given
+a function from some index set `I` to the set of open sets, the union of the values of the function
+is open. Mathlib goes for the first one, so the axiom is
+
+```lean (name := isOpen_sUnion)
+#check @isOpen_sUnion
+```
+```leanOutput isOpen_sUnion
+@isOpen_sUnion : ∀ {X : Type u_3} [inst : TopologicalSpace X] {s : Set (Set X)}, (∀ t ∈ s, IsOpen t) → IsOpen (⋃₀ s)
+```
+
+and then the index set version is a lemma:
+
+```lean (name := isOpen_biUnion)
+#check @isOpen_biUnion
+```
+```leanOutput isOpen_biUnion
+@isOpen_biUnion : ∀ {X : Type u_3} {α : Type u_4} [inst : TopologicalSpace X] {s : Set α} {f : α → Set X},
+  (∀ i ∈ s, IsOpen (f i)) → IsOpen (⋃ i ∈ s, f i)
+```
+
+Note the naming conventions, standard across mathlib, that `sUnion` is a union over sets and
+`biUnion` is a union over the image of a function on an indexing set. The capital U's are to
+indicate a union of arbitrary size, as opposed to `union`, which indicates a union of two sets, as
+in {name}`IsOpen.union` mentioned above.
+
+The predicate {name}`IsClosed`, and functions {name}`interior`, {name}`closure`, and
+{name}`frontier` (closure minus interior, sometimes called boundary in mathematics) are defined, and
+basic properties about them are proved. For example
+
+```lean
+open TopologicalSpace
+variable {X : Type} [TopologicalSpace X]
+variable {U V C D Y Z : Set X}
+
+example : IsClosed C → IsClosed D → IsClosed (C ∪ D) :=
+  IsClosed.union
+
+example : IsOpen Cᶜ ↔ IsClosed C :=
+  isOpen_compl_iff
+
+example : IsOpen U → IsClosed C → IsOpen (U \ C) :=
+  IsOpen.sdiff
+
+example : interior Y = Y ↔ IsOpen Y :=
+  interior_eq_iff_isOpen
+
+example : Y ⊆ Z → interior Y ⊆ interior Z :=
+  interior_mono
+
+example : IsOpen Y ↔ ∀ x ∈ Y, ∃ U ⊆ Y, IsOpen U ∧ x ∈ U :=
+  isOpen_iff_forall_mem_open
+
+example : closure Y = Y ↔ IsClosed Y :=
+  closure_eq_iff_isClosed
+
+example : closure Y = (interior Yᶜ)ᶜ :=
+  closure_eq_compl_interior_compl
+```
+
 ::::
 
 # Continuous maps
@@ -192,4 +254,84 @@ example {f : X → Y} (hf : Continuous f)
   have : IsCompact s := hs.isCompact
   have : IsCompact (f '' s) := this.image hf
   exact this.isClosed
+```
+
+In a Hausdorff space, limits are unique:
+```lean (name := tendsto_nhds_unique)
+#check tendsto_nhds_unique
+```
+```leanOutput tendsto_nhds_unique
+tendsto_nhds_unique.{u_1, u_2} {X : Type u_1} {Y : Type u_2} [TopologicalSpace X] [T2Space X] {f : Y → X} {l : Filter Y}
+  {a b : X} [l.NeBot] (ha : Filter.Tendsto f l (nhds a)) (hb : Filter.Tendsto f l (nhds b)) : a = b
+```
+
+Note that actually this statement is more general than the classical statement that if a sequence tends to two limits in a Hausdorff space then the limits are the same, because it applies to any non-trivial filter on any set rather than just the cofinite filter on the natural numbers.
+
+## Compactness with filters
+
+```lean -show
+open Filter
+```
+
+As a consequence of the filter-centric approach, some definitions in mathlib look rather strange to
+a mathematician who is not used to this approach. In the {ref "filters-tendsto"}[chapter on
+filters], we have already seen a definition using filters for what it means for a sequence to tend
+to a limit. The definition of compactness is also written in filter-theoretic terms:
+
+```lean
+/-- A set `s` is compact if for every nontrivial filter `f`
+that contains `s`, there exists `a ∈ s` such that every set
+of `f` meets every neighborhood of `a`. -/
+def IsCompact' (s : Set X) :=
+  ∀ ⦃f⦄ [NeBot f], f ≤ 𝓟 s → ∃ x ∈ s, ClusterPt x f
+```
+
+Translated, this says that a subset `Y` of a topological space `X` is compact if for every proper
+filter `F` on `X`, if `Y` is an element of `F` then there's an element `y` of `Y` such that the
+smallest filter containing both F and the neighborhood filter of `y` is not the filter of all
+subsets of `X` either. This should be thought of as being the correct general analogue of the
+Bolzano-Weierstrass theorem, that in a compact subspace of $`ℝ^n`, any sequence has a convergent
+subsequence.
+
+One might ask why this definition of compactness has been chosen, rather than the standard one about open covers having finite subcovers. The reasons for this are in some sense computer-scientific rather than mathematical -- the issue should not be what definition is ultimately chosen (indeed the developers should feel free to choose whatever definition they like as long as it is logically equivalent to the usual one, and they might have reasons related to non-mathematical points such as running times), the issue should be how to prove that the inbuilt definition is equivalent to the one you want to use in practice. And fortunately, we have
+
+```lean
+example (Y : Set X) :
+    IsCompact Y ↔ ∀ {ι : Type u_1} (U : ι → Set X),
+      (∀ i, IsOpen (U i)) → (Y ⊆ ⋃ i, U i) →
+        ∃ t : Finset ι, Y ⊆ ⋃ i ∈ t, U i :=
+  isCompact_iff_finite_subcover
+```
+
+so the Lean definition is equivalent to the standard one.
+
+# Bases for topologies
+
+```lean -show
+variable {X : Type*} [TopologicalSpace X] (S : Set (Set X))
+open TopologicalSpace
+```
+
+If `X` is a _set_, and `S` is a collection of subsets of `X`, then one can
+consider the topology "generated by" `S`, which (as is typical in these
+situations) can be defined in two ways: firstly as the intersection
+of all the topologies on `X` containing `S` (where we are here identifying
+a topology with the underlying collection of open sets), or more constructively
+as the sets "generated by" `S` using the axioms of a topological space.
+Unsurprisingly, it is this latter definition which is used in Lean, as the
+open sets are naturally an inductive type; the open sets are called
+{lean}`GenerateOpen S` and the topology is {lean}`generateFrom S`.
+
+The definition of a basis for a topology in mathlib includes an axiom
+that the topology is generated from the basis in the sense above, which may make
+it hard to prove for an end user that a given set satisfies the definition
+directly. However again we have a theorem which reduces us to checking
+the two usual axioms for a basis:
+
+```lean
+example (B : Set (Set X)) (h_open : ∀ V ∈ B, IsOpen V)
+  (h_nhds : ∀ (x : X) (U : Set X), x ∈ U → IsOpen U →
+    ∃ V ∈ B, x ∈ V ∧ V ⊆ U) :
+    IsTopologicalBasis B :=
+  isTopologicalBasis_of_isOpen_of_nhds h_open h_nhds
 ```
