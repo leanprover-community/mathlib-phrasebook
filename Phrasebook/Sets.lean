@@ -21,7 +21,7 @@ open Phrasebook
 
 set_option pp.rawOnError true
 
-#doc (Manual) "How to work with sets using Mathlib" =>
+#doc (Manual) "Sets and set-like objects" =>
 
 This is a brief introduction to sets in Mathlib, which needs expansion and updating to a more modern
 style. A much more thorough explanation can be found in

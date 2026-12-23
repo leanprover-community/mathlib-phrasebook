@@ -28,7 +28,7 @@ open Phrasebook
 
 set_option pp.rawOnError true
 
-#doc (Manual) "How to work with the natural numbers using Mathlib" =>
+#doc (Manual) "Natural numbers" =>
 
 This is a brief introduction to natural numbers, which needs expansion and updating to a more modern
 style. A much more thorough explanation can be found in
